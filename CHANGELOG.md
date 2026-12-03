@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.6
+
+- Show species, challenges, edit types, and amino acids as labeled button groups. The current choice is highlighted, and arrow keys switch between choices.
+
 ## 0.4.5
 
 - Refresh the React labs, molecular colors, sequence editor and standalone demo with the new esmirnov.ai palette.

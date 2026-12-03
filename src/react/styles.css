@@ -18,7 +18,7 @@
   container-type: inline-size;
 }
 .dme-explorer *, .dme-explorer *::before, .dme-explorer *::after { box-sizing: border-box; }
-.dme-explorer button, .dme-explorer input, .dme-explorer select, .dme-explorer textarea { color: inherit; font: inherit; }
+.dme-explorer button, .dme-explorer input, .dme-explorer textarea { color: inherit; font: inherit; }
 .dme-explorer button { min-height: 44px; border: 0; background: transparent; cursor: pointer; padding: 9px 13px; border-radius: 999px; line-height: 1.2; }
 .dme-explorer button:hover:not(:disabled) { border-color: var(--dme-accent); color: var(--dme-accent); }
 .dme-explorer button:active:not(:disabled) { background: var(--dme-selected); }
@@ -118,8 +118,16 @@
 .dme-challenge-actions > button { font-size: 12px; }
 .dme-explorer .dme-primary { border-color: var(--dme-accent); background: var(--dme-accent); color: white; }
 .dme-explorer .dme-primary:hover:not(:disabled) { border-color: var(--dme-accent); background: var(--dme-accent); color: var(--dme-paper); }
-.dme-challenge-select { display: grid; gap: 4px; font-size: 11px; min-width: 180px; max-width: 100%; }
-.dme-challenge-select select { min-height: 44px; width: 100%; min-width: 0; max-width: 100%; padding: 7px 9px; border: 1px solid var(--dme-rule); border-radius: 12px; background: var(--dme-paper); font-size: 12px; }
+.dme-choices { display: grid; gap: 6px; min-width: 0; }
+.dme-choices-title { display: flex; align-items: center; gap: 4px; font-size: 13px; }
+.dme-choices-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.dme-choice { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 44px; padding: 6px 12px; border: 1px solid var(--dme-rule); border-radius: 16px; background: var(--dme-paper); font-size: 13px; line-height: 1.3; cursor: pointer; }
+.dme-choice input { flex: none; width: 13px; height: 13px; margin: 0; accent-color: var(--dme-accent); }
+.dme-choice:has(input:checked) { border-color: var(--dme-accent); background: var(--dme-accent); color: white; font-weight: 650; }
+.dme-choice:has(input:focus-visible) { outline: 2px solid var(--dme-accent); outline-offset: 2px; }
+.dme-choice:has(input:disabled) { opacity: .5; cursor: default; }
+.dme-challenge > .dme-choices { margin-top: 14px; }
+.dme-challenge .dme-choices-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .dme-challenge-feedback { font-size: 13px; color: var(--dme-muted); margin-top: 13px; max-width: 85ch; }
 .dme-challenge-feedback strong { color: var(--dme-ink); }
 .dme-challenge-feedback p { margin-top: 6px; }
@@ -203,10 +211,11 @@
 .dme-explorer .dme-text-button { padding: 8px 0; border: 0; text-decoration: underline; text-underline-offset: 4px; color: var(--dme-accent); font-size: 12px; margin-top: 3px; }
 .dme-edit-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 12px 16px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .dme-edit-controls legend { float: left; width: 100%; margin-bottom: 12px; }
-.dme-edit-controls label { font-size: 12px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.dme-edit-controls > label, .dme-field-title > label { font-size: 12px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.dme-edit-controls > .dme-choices { grid-column: 1 / -1; }
 .dme-edit-controls .dme-field { display: grid; gap: 5px; min-width: 0; }
 .dme-edit-controls .dme-field-title { margin-top: -7px; margin-bottom: -7px; min-height: 32px; }
-.dme-edit-controls select, .dme-edit-controls input { width: 100%; min-width: 0; min-height: 44px; padding: 9px 10px; background: var(--dme-paper); border: 1px solid var(--dme-rule); border-radius: 12px; font: 14px/1.4 "Courier New", Courier, monospace; }
+.dme-edit-controls input:not([type="radio"]) { width: 100%; min-width: 0; min-height: 44px; padding: 9px 10px; background: var(--dme-paper); border: 1px solid var(--dme-rule); border-radius: 12px; font: 14px/1.4 "Courier New", Courier, monospace; }
 .dme-field-note { grid-column: 1 / -1; margin-top: 0; }
 .dme-error { padding: 15px 0; color: var(--dme-accent); font-size: 14px; overflow-wrap: anywhere; }
 .dme-result { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 25px; padding-block: 19px; }
@@ -224,11 +233,10 @@
 .dme-export-status { font-size: 12px; color: var(--dme-sage); }
 .dme-explorer .dme-model-note { max-width: 90ch; color: var(--dme-muted); margin-top: 18px; font-size: 12px; }
 .dme-empty { min-height: 240px; display: flex; justify-content: center; flex-direction: column; gap: 8px; color: var(--dme-muted); }
-.dme-codon-reference { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, auto); gap: 14px 30px; padding: 23px 0;  }
+.dme-codon-reference { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 23px 0; }
 .dme-codon-reference h2 { font-size: 20px; font-weight: 500; letter-spacing: -.025em; margin-bottom: 7px; }
 .dme-codon-reference p { font-size: 12px; max-width: 65ch; color: var(--dme-muted); }
-.dme-codon-reference > label { display: grid; align-content: start; gap: 6px; font-size: 12px; }
-.dme-codon-reference select { min-height: 44px; width: 100%; padding: 8px; border: 1px solid var(--dme-rule); border-radius: 12px; background: var(--dme-paper); font-size: 13px; }
+.dme-codon-reference .dme-choices-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .dme-lookup-codons { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
 .dme-explorer .dme-lookup-codons button { display: grid; background: var(--dme-surface); gap: 5px; padding: 10px 16px; min-width: 68px; text-align: center; }
 .dme-lookup-codons strong { font: 700 15px "Courier New", Courier, monospace; }
@@ -253,15 +261,13 @@
   .dme-challenge-heading { flex-wrap: nowrap; gap: 12px; }
   .dme-progress { min-width: 88px; font-size: 10px; }
   .dme-progress progress { width: 88px; }
-  .dme-challenge-select { flex: 1; }
-  .dme-codon-reference { grid-template-columns: 1fr; }
-  .dme-codon-reference > label { max-width: 300px; }
   .dme-codon-explanation > div { gap: 3px 9px; }
   .dme-codon-explanation > div > p { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .dme-explorer *, .dme-explorer *::before, .dme-explorer *::after { scroll-behavior: auto; transition: none; animation: none; } }
 @media (prefers-reduced-motion: no-preference) { .dme-explorer button { transition: background-color 140ms ease-out, color 140ms ease-out; } }
 @media (forced-colors: active) {
+  .dme-choice:has(input:checked) { border: 2px solid Highlight; }
   .dme-explorer { --dme-ink: CanvasText; --dme-paper: Canvas; --dme-surface: Canvas; --dme-rule: CanvasText; --dme-accent: LinkText; --dme-muted: CanvasText; }
   .dme-codon-selected { outline: 1px solid Highlight; }
   .dme-base-inserted, .dme-base-removed { text-decoration-color: Highlight; }

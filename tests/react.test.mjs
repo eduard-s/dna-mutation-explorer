@@ -2,9 +2,28 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MutationExplorer } from "../dist/react/index.js";
+import { DnaDamageLab, MutationExplorer } from "../dist/react/index.js";
 
 const render = (props = {}) => renderToStaticMarkup(createElement(MutationExplorer, props));
+
+test("each choice group shows the current value on the first render", () => {
+  const html = renderToStaticMarkup(createElement("main", null,
+    createElement(DnaDamageLab, { initialSpecies: "human" }),
+    createElement(MutationExplorer, { edit: { start: 1, deleteCount: 1, insert: "" } })
+  ));
+  assert.doesNotMatch(html, /<select\b/);
+  const groups = new Map();
+  for (const [input] of html.matchAll(/<input\b[^>]*type="radio"[^>]*>/g)) {
+    const name = input.match(/name="([^"]+)"/)[1];
+    if (!groups.has(name)) groups.set(name, []);
+    if (input.includes("checked=")) groups.get(name).push(input.match(/value="([^"]+)"/)[1]);
+  }
+  assert.equal(groups.size, 4);
+  for (const checked of groups.values()) assert.equal(checked.length, 1);
+  const selected = [...groups.values()].flat();
+  assert(selected.includes("human"));
+  assert(selected.includes("delete"));
+});
 
 test("a custom short sequence does not inherit an out-of-range example edit", () => {
   for (const props of [{ sequence: "ATG" }, { defaultSequence: "ATG" }, { defaultSequence: "" }]) {

@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type R
 import { AMINO_ACID_NAMES, CODON_TABLE, analyzeCodingEdit, type AminoAcid, type CodingAnalysis, type CodingEdit, type Translation } from "../core/index.js";
 import { CHALLENGES, EXAMPLE_EDITS, SYNTHETIC_SEQUENCE, evaluateChallenge, type ExampleEdit } from "../lessons/index.js";
 import { DirectPlayground } from "./direct-playground.js";
+import { ChoiceButtons } from "./choice-buttons.js";
 
 export { SYNTHETIC_SEQUENCE, EXAMPLE_EDITS } from "../lessons/index.js";
 export type { ExampleEdit } from "../lessons/index.js";
@@ -22,7 +23,17 @@ export interface MutationExplorerProps {
   style?: CSSProperties;
 }
 
-type EditMode = "none" | "replace" | "insert" | "delete";
+const editModes = [
+  { value: "none", label: "No edit" },
+  { value: "replace", label: "Replace bases" },
+  { value: "insert", label: "Insert bases" },
+  { value: "delete", label: "Delete bases" }
+] as const;
+type EditMode = typeof editModes[number]["value"];
+
+const aminoAcidChoices = (Object.keys(AMINO_ACID_NAMES) as AminoAcid[])
+  .filter(letter => letter !== "X")
+  .map(letter => ({ value: letter, label: `${AMINO_ACID_NAMES[letter]} ${letter === "*" ? "signal" : `(${letter})`}` }));
 
 const consequenceNames: Record<string, string> = {
   "no-change": "No change", synonymous: "Same protein sequence", missense: "Amino-acid change",
@@ -340,12 +351,13 @@ export function MutationExplorer({ sequence: controlledSequence, defaultSequence
         <progress value={completedChallenges.length} max={CHALLENGES.length} aria-label="Solved challenges" /></div></div>
       <p className="dme-challenge-goal"><strong>Goal:</strong> {challenge.goal}</p>
       {challenge.targetProtein && <p className="dme-target">Target protein: <code>{challenge.targetProtein}</code></p>}
+      <ChoiceButtons label="Choose a challenge" value={challenge.id}
+        options={CHALLENGES.map((item, index) => ({
+          value: item.id, label: `${index + 1}. ${completedChallenges.includes(item.id) ? "Solved: " : ""}${item.title}`
+        }))}
+        onChange={value => { setChosenChallengeId(value); setActiveChallengeId(null); setHintCount(0); }} />
       <div className="dme-challenge-actions"><button type="button" className="dme-primary" onClick={() => startChallenge(challenge.id)}>
         {challengeActive ? "Reset challenge" : "Start challenge"}</button>
-        <label className="dme-challenge-select" htmlFor={`${id}-challenge`}>Choose a challenge<select id={`${id}-challenge`} value={challenge.id}
-          onChange={event => { setChosenChallengeId(event.target.value); setActiveChallengeId(null); setHintCount(0); }}>
-          {CHALLENGES.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {completedChallenges.includes(item.id) ? "Solved: " : ""}{item.title}</option>)}
-        </select></label>
         {challengeActive && <button type="button" onClick={() => setHintCount(value => Math.min(challenge.hints.length, value + 1))}
           disabled={hintCount === challenge.hints.length}>{hintCount ? "Show next hint" : "Show a hint"}</button>}
         {challengeActive && <button type="button" disabled={challengeIndex === CHALLENGES.length - 1}
@@ -380,11 +392,8 @@ export function MutationExplorer({ sequence: controlledSequence, defaultSequence
       </div>
       <fieldset className="dme-edit-controls">
         <legend className="dme-section-label">Edit the sequence</legend>
-        <div className="dme-field"><div className="dme-field-title"><label htmlFor={`${id}-type`}>Edit type</label>
-          <Help term="edit type">Replace exchanges bases. Insert adds bases. Delete removes bases. No edit compares the sequence with itself.</Help></div>
-          <select id={`${id}-type`} value={mode} onChange={event => changeMode(event.target.value as EditMode)}>
-          <option value="none">No edit</option><option value="replace">Replace bases</option><option value="insert">Insert bases</option><option value="delete">Delete bases</option>
-        </select></div>
+        <ChoiceButtons label="Edit type" options={editModes} value={mode} onChange={changeMode}
+          help={<Help term="edit type">Replace exchanges bases. Insert adds bases. Delete removes bases. No edit compares the sequence with itself.</Help>} />
         <div className="dme-field"><div className="dme-field-title"><label htmlFor={`${id}-position`}>{mode === "none" ? "Selected base" : mode === "insert" ? "Insert before base" : "Start at base"}</label>
           <Help term="base position" align="end">Positions start at 1 in this interface. Insert before a base. To append, use the position after the final base.</Help></div>
           <input id={`${id}-position`} type="number" min={1}
@@ -426,10 +435,7 @@ export function MutationExplorer({ sequence: controlledSequence, defaultSequence
 
     <section className="dme-codon-reference" aria-labelledby={`${id}-lookup-title`}>
       <div><h2 id={`${id}-lookup-title`}>Find a codon</h2><p>Several codons can encode the same amino acid. Choose an amino acid to see its DNA and RNA codons.</p></div>
-      <label htmlFor={`${id}-amino-acid`}>Amino acid<select id={`${id}-amino-acid`} value={lookupAminoAcid}
-        onChange={event => setLookupAminoAcid(event.target.value as AminoAcid)}>
-        {Object.entries(AMINO_ACID_NAMES).filter(([letter]) => letter !== "X").map(([letter, name]) => <option key={letter} value={letter}>{name} {letter === "*" ? "signal" : `(${letter})`}</option>)}
-      </select></label>
+      <ChoiceButtons label="Amino acid" options={aminoAcidChoices} value={lookupAminoAcid} onChange={setLookupAminoAcid} />
       <div className="dme-lookup-codons">{lookupCodons.map(codon => <button type="button" key={codon}
         disabled={!analysis?.reference.codons[selectedCodonIndex]} onClick={() => applyCodon(codon)} aria-label={`Use DNA codon ${codon} at reference codon ${selectedCodonIndex + 1}`}>
         <strong>{codon}</strong><span>{codon.replace(/T/g, "U")}</span></button>)}</div>

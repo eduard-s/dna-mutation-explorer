@@ -8,6 +8,9 @@ import { DEFAULT_DAMAGE_EXPOSURES, DEFAULT_DNA_PROTECTORS, MAX_EXPOSURE_PARTICLE
 import { DEFAULT_DNA_RENDER_THEME, renderDnaDamage, type DnaRenderTheme } from "../playground/render.js";
 import { ATOMIC_EXPLANATIONS, renderAtomicMechanism } from "../playground/atomic-render.js";
 import type { DamageEffect, DamageExposures, DamageMetrics, DamageSnapshot, DamageWorld, DnaProtectors, SpeciesId } from "../playground/damage-types.js";
+import { ChoiceButtons } from "./choice-buttons.js";
+
+const speciesChoices = SPECIES_PROFILES.map(item => ({ value: item.id, label: item.name }));
 
 export interface DnaDamageLabProps {
   sequence?: string;
@@ -311,8 +314,9 @@ export function DnaDamageLab({ sequence, seed, initialSpecies = "ecoli", initial
               onChange={event => { if (protectors.repair > 0) rememberedRepair.current = protectors.repair; protect("repair", event.target.checked ? rememberedRepair.current : 0, "repair"); }} />{species === "bare" ? "Absent" : protectors.repair > 0 ? "On" : "Off"}</label></div>
           {protector("repairLight", "Repair light", profile.photolyase ? "Repair light supports photolyase, an enzyme that can reverse UV dimers." : "This cell context has no photolyase. Its repair-light setting has no effect.", "repair", !profile.photolyase)}
         </fieldset>
-        <fieldset><legend>Cell context</legend><label className="dnad-species" htmlFor={`${id}-species`}>Species<select id={`${id}-species`} value={species} disabled={!ready}
-          onChange={event => actions.current.species(event.target.value as SpeciesId)}>{SPECIES_PROFILES.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <fieldset><legend>Cell context</legend>
+          <ChoiceButtons label="Species" options={speciesChoices} value={species} disabled={!ready}
+            onChange={value => actions.current.species(value)} />
           <p className="dnad-species-note">{profile.description}</p></fieldset>
       </div>
 
